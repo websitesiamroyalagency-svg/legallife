@@ -1,0 +1,10 @@
+{
+  "website": {
+    "brand": "#D6A18E",
+    "radius": 0.75,
+    "font": {
+      "family": "'Helvetica Neue', Helvetica, Arial, 'Inter Variable'",
+      "package": "@fontsource-variable/inter"
+    }
+  }
+}

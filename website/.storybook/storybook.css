@@ -1,0 +1,14 @@
+@import "../src/styles/global.css";
+
+@source "../src/components";
+@source "../src/stories";
+
+/* Pin the components' own state utilities only inside the story gallery. */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover { @slot; }
+  }
+  &:is([data-preview-state="hover"] *) { @slot; }
+}
+@custom-variant focus-visible (&:is(:focus-visible, [data-preview-state="focus"] *));
+@custom-variant active (&:is(:active, [data-preview-state="pressed"] *));

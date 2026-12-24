@@ -1,0 +1,11 @@
+/* Close the previous panel before the browser scrolls to the expanded anchor. */
+.anchored:has(:target[aria-expanded="true"]) .panel[data-closed] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}

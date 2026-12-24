@@ -1,0 +1,46 @@
+.hero {
+  --crest-size: var(--brand-mark-hero);
+  --crest-leaves: var(--brand-laurel);
+  --crest-scales: var(--brand-copper);
+  filter: drop-shadow(-1px -1px 0 var(--paper-highlight)) drop-shadow(1px 1px 0 var(--paper-rule));
+}
+
+.ornament {
+  --crest-size: var(--brand-mark-medium);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(100%, 14rem);
+}
+
+.ornament::before,
+.ornament::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--primary));
+  opacity: 0.75;
+}
+
+.ornament::after {
+  transform: scaleX(-1);
+}
+
+/* Crop the frame and wordmark from the original crest. */
+.crest {
+  display: block;
+  width: var(--crest-size, var(--brand-mark-small));
+  aspect-ratio: 1;
+  background: var(--crest-leaves, var(--pine-light));
+  mask: url('./assets/legallife-mark.png') center top / 100% auto no-repeat;
+  clip-path: inset(6% 6% 12%);
+}
+
+.crest::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--crest-scales, var(--copper-ink));
+  clip-path: polygon(42% 14%, 58% 14%, 58% 29%, 70% 29%, 78% 55%, 55% 60%,
+    58% 71%, 42% 71%, 45% 60%, 22% 55%, 30% 29%, 42% 29%);
+}

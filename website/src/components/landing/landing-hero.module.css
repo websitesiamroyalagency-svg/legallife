@@ -1,0 +1,80 @@
+.sage,
+.scales {
+  background-image:
+    linear-gradient(112deg, var(--paper) 8%, transparent 85%),
+    radial-gradient(ellipse at right top, var(--paper-clay), transparent 55%),
+    linear-gradient(155deg, var(--paper), var(--paper-sage) 84%);
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  padding-inline: clamp(1rem, 6cqi, 2rem);
+}
+
+.country {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.country::before,
+.country::after {
+  content: '';
+  width: 1.875rem;
+  height: 1px;
+  background: currentColor;
+  opacity: .6;
+}
+
+.actions {
+  width: 100%;
+  max-width: 25rem;
+  margin-block: 1.625rem 1.5rem;
+}
+
+@container (width >= 48rem) {
+  .actions {
+    max-width: 54rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .intro {
+    padding-top: 1.5rem;
+  }
+}
+
+.architecture {
+  background-color: var(--paper);
+}
+
+/* Only the first scene in the approved three-photo strip is decorative here. */
+.photo {
+  aspect-ratio: 2.28;
+  width: 100%;
+  max-height: 16rem;
+  border-radius: var(--radius-xl);
+  background: url('./assets/situations.jpg') 50% 0 / 100% auto no-repeat;
+}
+
+@container (width >= 56rem) {
+  .photo {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 auto;
+    width: 51%;
+    height: auto;
+    aspect-ratio: auto;
+    max-height: none;
+    border-radius: 0;
+    background-size: auto 302%;
+    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 15%) 24%, black 80%);
+  }
+}

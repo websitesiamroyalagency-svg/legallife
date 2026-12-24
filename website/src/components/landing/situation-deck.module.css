@@ -1,0 +1,178 @@
+.scene {
+  container-type: inline-size;
+  padding-block: clamp(1.5rem, 4cqi, 3rem);
+  color: var(--foreground);
+}
+
+.swipeHint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  margin: 1rem 0 -.875rem;
+  font-size: var(--text-base);
+  line-height: 1.5;
+  letter-spacing: var(--tracking-copy);
+  color: var(--muted-foreground);
+}
+
+/* Keep the deck stationary when the hint fades. */
+.swipeHint[aria-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes suggestSwipe {
+  0%, 100% { translate: 0 0; }
+  45% { translate: -.875rem 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-reduced-motion="false"] .swipeHint {
+    transition: opacity var(--motion-fade) ease;
+  }
+
+  .scene[data-reduced-motion="false"] .track[data-nudge] {
+    animation: suggestSwipe 1.05s cubic-bezier(.4, 0, .2, 1) .48s;
+  }
+}
+
+.track {
+  --progress: var(--turn, var(--selected));
+  --spread: 47.5%;
+  --width: 80%;
+  isolation: isolate;
+  width: min(var(--width), 26rem);
+  width: min(round(down, var(--width), 2px), 26rem);
+  margin-inline: auto;
+  padding-block: 2rem 2.5rem;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+  background: radial-gradient(ellipse 52% 3% at 50% calc(100% - 1rem), var(--pine-deep), transparent);
+}
+
+.track:active {
+  cursor: grabbing;
+}
+
+.slide {
+  --angle: calc((var(--index) - var(--progress)) * 120deg);
+  --side: calc(sin(var(--angle)) / sin(120deg));
+  --depth: calc((1 - cos(var(--angle))) / 1.5);
+  display: flex;
+  pointer-events: none;
+  translate: calc(-100% * var(--index)) 0;
+  z-index: calc(200 - 100 * var(--depth));
+}
+
+.sheet {
+  width: 100%;
+  pointer-events: auto;
+  transform:
+    translate3d(calc(var(--side) * var(--spread)), calc(var(--depth) * 2% - sin(min(1, var(--depth)) * 180deg) * 3.5%), 0)
+    perspective(56rem)
+    rotateY(calc(-14deg * var(--side)))
+    rotateZ(calc(5deg * var(--side)))
+    scale(calc(1 - .17 * var(--depth)));
+}
+
+.sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, var(--pine-deep), color-mix(in srgb, var(--pine-deep) 48%, transparent));
+  opacity: calc(.68 * var(--depth));
+  pointer-events: none;
+}
+
+.art {
+  aspect-ratio: 9 / 4;
+  overflow: hidden;
+}
+
+/* The three panoramic illustrations share one image. A small bleed keeps
+   neighbouring strips outside the frame during the parallax movement. */
+.art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center calc(50% * var(--index));
+  transform: translateX(calc(-1.5% * var(--side))) scale(1.045);
+}
+
+.copy {
+  flex: 1;
+  opacity: max(0, 1 - var(--depth) * var(--depth));
+}
+
+.copy[data-previewing="true"] {
+  pointer-events: none;
+}
+
+.preview {
+  display: none;
+  pointer-events: none;
+}
+
+@container (width < 22rem) {
+  .track {
+    --width: 83%;
+  }
+}
+
+@container (width >= 36rem) {
+  .track {
+    --spread: 58%;
+    padding-block: 2.5rem 3rem;
+  }
+}
+
+@container (width >= 52rem) {
+  .track {
+    --spread: 62%;
+  }
+
+  .sheet[data-previewing="true"] {
+    cursor: pointer;
+  }
+
+  .sheet::after {
+    background: linear-gradient(0deg, var(--pine-deep) 20%, transparent 88%);
+    opacity: var(--depth);
+  }
+
+  .preview {
+    position: absolute;
+    z-index: 1;
+    top: 75%;
+    left: calc(50% + var(--side) * 28%);
+    translate: -50% -50%;
+    display: block;
+    width: 9rem;
+    color: var(--paper);
+    font-size: 1.25rem;
+    line-height: 1.25;
+    font-weight: 500;
+    text-align: center;
+    text-wrap: balance;
+    opacity: clamp(0, (var(--depth) - .8) * 5, 1);
+  }
+}
+
+.scene[data-reduced-motion="true"] .track {
+  --progress: var(--selected);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    --progress: var(--selected);
+  }
+
+  /* Even a near-zero global transition keeps the previous hit area for a
+     frame in WebKit. Switch position and pointer targets together. */
+  .track,
+  .track * {
+    transition-property: none;
+  }
+}

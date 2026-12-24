@@ -1,0 +1,42 @@
+{
+  "name": "legallife-landing",
+  "private": true,
+  "version": "0.0.0",
+  "license": "Apache-2.0",
+  "packageManager": "bun@1.4.2",
+  "type": "module",
+  "workspaces": ["website", "packages/*"],
+  "scripts": {
+    "dev": "bun run --cwd website dev",
+    "dev:website": "bun run --cwd website dev",
+    "storybook:website": "bun run --cwd website storybook",
+    "storybook:build:website": "bun run --cwd website storybook:build",
+    "build": "bun run --cwd website build",
+    "build:website": "bun run --cwd website build",
+    "check": "bun run typecheck && bun run lint && bun run test:scripts && bun run build && bun run audit",
+    "audit": "bun audit",
+    "static:precompress": "bun scripts/precompress-static.mjs",
+    "theme": "bun scripts/theme.mjs",
+    "lint": "bun run --cwd website lint",
+    "typecheck": "bun run --cwd website typecheck",
+    "typecheck:website": "bun run --cwd website typecheck",
+    "test": "bun run --cwd website test",
+    "test:scripts": "bun test ./scripts/",
+    "test:website": "bun run --cwd website test",
+    "e2e:install": "bun run --cwd website e2e:install",
+    "screens": "bun run --cwd website screens"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "10.6.3",
+    "@storybook/addon-docs": "10.6.3",
+    "@storybook/react-vite": "10.6.3",
+    "storybook": "10.6.3"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.2",
+    "effect": "3.22.5",
+    "glob": "15.0.5",
+    "minimatch": "11.0.13",
+    "ws": "8.23.2"
+  }
+}
