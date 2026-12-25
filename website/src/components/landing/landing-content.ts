@@ -127,8 +127,8 @@ export const situations = {
     {
       area: 'companies',
       title: 'Покупка бизнеса',
-      question: 'Что проверить перед покупкой доли в компании?',
-      response: 'Изучим обязательства компании и выясним, кто принимает ключевые решения.',
+      question: 'Важно знать не только цену бизнеса, но и его реальное состояние.',
+      response: 'Наш опыт и комплексная проверка помогут вам объективно оценить бизнес и принять взвешенное решение.',
       message: 'Здравствуйте. Планирую купить долю в компании в Таиланде. Хочу понять, как проверить её обязательства до сделки. Когда можно это обсудить?',
     },
     {
@@ -141,8 +141,8 @@ export const situations = {
     {
       area: 'property',
       title: 'Покупка квартиры',
-      question: 'Вам прислали договор. Все ли договорённости в нём учтены?',
-      response: 'Сверим цену, сроки и условия передачи квартиры с тем, что вы согласовали.',
+      question: 'Уверенность в покупке начинается с юридической проверки.',
+      response: 'Проверим документы на квартиру, наличие задолженностей и обременений. Покажем, чем подтверждены результаты проверки.',
       message: 'Здравствуйте. Покупаю квартиру в Таиланде и хочу проверить договор до подписания. Когда можно обсудить условия сделки?',
     },
   ],
@@ -150,8 +150,8 @@ export const situations = {
     {
       area: 'companies',
       title: 'Buying a business',
-      question: 'What should you check before buying a stake in a company?',
-      response: 'We review the company’s obligations and identify who makes key decisions.',
+      question: 'Look beyond the price to see how the business is really doing.',
+      response: 'Our experience and thorough due diligence help you assess the business objectively and make an informed decision.',
       message: 'Hello. I’m considering buying a stake in a Thai company. I’d like to check its obligations before the purchase. When could we talk?',
     },
     {
@@ -164,8 +164,8 @@ export const situations = {
     {
       area: 'property',
       title: 'Buying an apartment',
-      question: 'Does the draft contract reflect what you agreed?',
-      response: 'We check the price, timing and handover terms against your agreement.',
+      question: 'Confidence in your purchase starts with a legal review.',
+      response: 'We’ll review the property documents, check for outstanding debts and encumbrances, and show you the records behind our findings.',
       message: 'Hello. I’m buying an apartment in Thailand and would like to review the contract before signing. When could we discuss the terms?',
     },
   ],
