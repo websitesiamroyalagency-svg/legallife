@@ -1,12 +1,12 @@
-import { ArrowUpRightIcon, ChevronRightIcon, CopyIcon, LockKeyholeIcon, MessagesSquareIcon, MessageSquareTextIcon } from 'lucide-react'
+import { ArrowUpRightIcon, ChevronRightIcon, CopyIcon, LockKeyholeIcon, MessageCircleIcon, MessagesSquareIcon, MessageSquareTextIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 
-import { Button, buttonVariants } from '@/components/ui/button'
+import { Button, ButtonLink, buttonVariants } from '@/components/ui/button'
 import { Dialog, DialogDescription, DialogSheet, DialogTrigger } from '@/components/ui/dialog'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 
 import { ContactActions } from './contact-actions'
-import type { contactLinks } from './contact-links'
+import { contactLinks, officeNumbers } from './contact-links'
 import { consultationCopy, feedbackCopy, messageTopics, type Language } from './landing-content'
 
 const copy = {
@@ -16,6 +16,10 @@ const copy = {
     firstContact: 'Без имён и документов',
     example: 'Пример первого сообщения',
     title: 'Пример обращения',
+    draft: 'Подготовить сообщение',
+    chat: 'Открыть в WhatsApp',
+    edit: 'Текст можно изменить в WhatsApp.',
+    back: 'К способам связи',
     topic: 'Тема обращения',
     copy: 'Скопировать текст',
     copied: 'Текст скопирован',
@@ -29,6 +33,10 @@ const copy = {
     firstContact: 'No names or documents',
     example: 'Sample first message',
     title: 'Sample first message',
+    draft: 'Draft a message',
+    chat: 'Open in WhatsApp',
+    edit: 'You can edit the draft in WhatsApp.',
+    back: 'Back to contact options',
     topic: 'Topic',
     copy: 'Copy message',
     copied: 'Message copied',
@@ -53,7 +61,7 @@ function CopyMessage({ message, lang }: { message: string; lang: Language }) {
 
   return (
     <div>
-      <Button type="button" variant="raised" onClick={copyText}>
+      <Button type="button" variant="quiet" className="w-full" onClick={copyText}>
         <CopyIcon aria-hidden="true" />
         {labels.copy}
       </Button>
@@ -64,15 +72,16 @@ function CopyMessage({ message, lang }: { message: string; lang: Language }) {
   )
 }
 
-function MessageExample({ lang, initialTopic }: { lang: Language; initialTopic: number }) {
-  const [topic, setTopic] = useState(initialTopic)
+function MessageExample({ lang, initialTopic, chat }: { lang: Language; initialTopic?: number; chat?: string }) {
   const id = useId()
   const labels = copy[lang]
   const items = messageTopics(lang)
+  const [topic, setTopic] = useState(initialTopic ?? items.length - 1)
+  const message = items[topic].message
   return (
     <>
       <div>
-        <label htmlFor={id} className="mb-2 block text-base">{labels.topic}</label>
+        <label htmlFor={id} className="sr-only">{labels.topic}</label>
         <NativeSelect
           id={id}
           value={topic}
@@ -85,11 +94,24 @@ function MessageExample({ lang, initialTopic }: { lang: Language; initialTopic: 
           ))}
         </NativeSelect>
       </div>
-      <p aria-live="polite" className="select-text font-editorial text-[length:var(--quote-size)] leading-snug">{items[topic].message}</p>
-      <CopyMessage key={items[topic].message} message={items[topic].message} lang={lang} />
-      <DialogDescription variant="note">
+      <p aria-live="polite" className="select-text font-editorial text-[length:var(--quote-size)] leading-snug [@media(max-height:700px)]:text-lg [@media(max-height:600px)]:text-base">{message}</p>
+      <div className="grid gap-2">
+        {chat && (
+          <ButtonLink
+            href={`${chat}?text=${encodeURIComponent(message)}`}
+            rel="noreferrer"
+            variant="inverse"
+            className="bg-(--pine-deep) hover:bg-(--pine) active:bg-(--pine) focus-visible:outline-(--pine-deep)"
+            startIcon={<MessageCircleIcon aria-hidden="true" className="size-5" />}
+          >
+            {labels.chat}
+          </ButtonLink>
+        )}
+        <CopyMessage key={message} message={message} lang={lang} />
+      </div>
+      <DialogDescription variant="note" className="gap-2 pt-3 leading-snug">
         <LockKeyholeIcon aria-hidden="true" className="mt-1 size-4 shrink-0 text-primary" />
-        {labels.note}
+        <span>{labels.firstContact}. {chat && labels.edit}</span>
       </DialogDescription>
     </>
   )
@@ -99,12 +121,14 @@ const icons = {
   consultation: MessagesSquareIcon,
   documents: LockKeyholeIcon,
   example: MessageSquareTextIcon,
+  draft: MessageSquareTextIcon,
 }
 
 type LandingDialogProps = { lang: Language } & (
   | { kind: 'example'; topic?: number }
   | { kind: 'documents' }
-  | { kind: 'consultation'; links: ReturnType<typeof contactLinks> }
+  | { kind: 'draft'; topic?: number; chat: string }
+  | { kind: 'consultation'; topic?: number; links: ReturnType<typeof contactLinks> }
 )
 
 export function LandingDialog(props: LandingDialogProps) {
@@ -112,7 +136,8 @@ export function LandingDialog(props: LandingDialogProps) {
   const labels = copy[lang]
   const consultation = consultationCopy[lang]
   const Icon = icons[kind]
-  const example = kind === 'example'
+  const [preparing, setPreparing] = useState(false)
+  const example = kind === 'example' || kind === 'draft'
   const trigger = useRef<HTMLButtonElement>(null)
   const [restoreFocus, setRestoreFocus] = useState(true)
   const [open, setOpen] = useState(false)
@@ -136,7 +161,10 @@ export function LandingDialog(props: LandingDialogProps) {
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (next) setRestoreFocus(true)
+        if (next) {
+          setRestoreFocus(true)
+          setPreparing(false)
+        }
         setOpen(next)
       }}
     >
@@ -155,32 +183,63 @@ export function LandingDialog(props: LandingDialogProps) {
           </span>
         </DialogTrigger>
       ) : (
-        <DialogTrigger ref={trigger} variant={example ? 'row' : 'inline'} className={example ? 'w-full' : undefined}>
+        <DialogTrigger
+          ref={trigger}
+          variant={kind === 'draft' ? 'default' : example ? 'row' : 'inline'}
+          className={kind === 'draft' ? buttonVariants({
+            variant: 'quiet',
+            className: 'h-auto min-h-(--control-height) max-w-full px-3 py-2 whitespace-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          }) : example ? 'w-full' : undefined}
+        >
           <Icon aria-hidden="true" className="size-4.5 shrink-0 stroke-[1.6] text-primary" />
           <span>
             {labels[kind]}
             {kind === 'documents' && <span className="block text-primary @md:ml-3 @md:inline @md:border-l @md:pl-3">{labels.firstContact}</span>}
           </span>
-          {example
+          {kind === 'example'
             ? <ArrowUpRightIcon aria-hidden="true" className="ml-auto size-5 shrink-0" />
             : <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0 text-primary" />}
         </DialogTrigger>
       )}
       <DialogSheet
         lang={lang}
-        title={example ? labels.title : labels[kind]}
+        title={example || preparing ? labels.title : labels[kind]}
         closeLabel={labels.close}
         finalFocus={restoreFocus}
       >
-        {props.kind === 'example' ? <MessageExample lang={lang} initialTopic={props.topic ?? 0} /> : (
-          <DialogDescription variant="body">
-            {kind === 'consultation' ? `${consultation.intro} ${consultation.next}` : feedbackCopy[lang].details}
-          </DialogDescription>
-        )}
+        {props.kind === 'documents' && <DialogDescription variant="body">{feedbackCopy[lang].details}</DialogDescription>}
         {props.kind === 'consultation' && (
-          <div className="grid gap-3">
-            <ContactActions lang={lang} links={props.links} />
-          </div>
+          <>
+            {!preparing && (
+              <>
+                <DialogDescription variant="body">
+                  {consultation.intro} {consultation.next}
+                  <span className="mt-2 block">{labels.note}</span>
+                </DialogDescription>
+                <div className="grid gap-3">
+                  <ContactActions lang={lang} links={props.links} />
+                </div>
+              </>
+            )}
+            {props.links.whatsApp && (
+              <Button
+                variant={preparing ? 'link' : 'quiet'}
+                className={preparing ? 'h-auto min-h-10 justify-start px-0' : 'h-auto min-h-(--control-height) whitespace-normal'}
+                onClick={() => setPreparing(!preparing)}
+              >
+                <MessageSquareTextIcon aria-hidden="true" />
+                {preparing ? labels.back : labels.draft}
+              </Button>
+            )}
+            {preparing && <MessageExample lang={lang} initialTopic={props.topic} chat={props.links.whatsApp} />}
+          </>
+        )}
+        {(props.kind === 'draft' || props.kind === 'example') && (
+          <MessageExample
+            lang={lang}
+            initialTopic={props.topic}
+            chat={props.kind === 'draft' ? props.chat : contactLinks(officeNumbers).whatsApp}
+          />
         )}
       </DialogSheet>
     </Dialog>

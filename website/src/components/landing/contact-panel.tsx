@@ -7,6 +7,7 @@ import { BrandMark } from './brand-mark'
 import { ContactActions } from './contact-actions'
 import { contactLinks, type ContactNumbers } from './contact-links'
 import { consultationCopy } from './landing-content'
+import { LandingDialog } from './landing-dialog'
 import { LandingSection } from './section-content'
 
 const copy = {
@@ -27,9 +28,10 @@ type ContactPanelProps = ContactNumbers & {
   lang?: keyof typeof copy
   joined?: boolean
   tone?: 'pine' | 'sage'
+  topic?: number
 }
 
-export function ContactPanel({ id, lang = 'ru', tone = 'pine', joined = false, ...numbers }: ContactPanelProps) {
+export function ContactPanel({ id, lang = 'ru', tone = 'pine', joined = false, topic, ...numbers }: ContactPanelProps) {
   const headingId = useId()
   const links = contactLinks(numbers)
   if (!links.whatsApp && !links.phone) return null
@@ -54,6 +56,11 @@ export function ContactPanel({ id, lang = 'ru', tone = 'pine', joined = false, .
         <div className={cn('mt-7 mb-1 grid w-full max-w-sm gap-4', links.whatsApp && links.phone && '@2xl:max-w-2xl @2xl:grid-cols-2')}>
           <ContactActions lang={lang} links={links} />
         </div>
+        {links.whatsApp && (
+          <div className="mt-4">
+            <LandingDialog kind="draft" lang={lang} topic={topic} chat={links.whatsApp} />
+          </div>
+        )}
       </div>
     </LandingSection>
   )

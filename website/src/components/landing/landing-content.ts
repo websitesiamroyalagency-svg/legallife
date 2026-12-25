@@ -63,7 +63,7 @@ export const practiceAreas = {
   ru: [
     { id: 'companies', title: 'Проверка компаний', description: 'Перед покупкой бизнеса или доли проверим состав акционеров, полномочия директоров и доступную финансовую отчётность. В письменном отчёте укажем, что изучили, где нашли расхождения и что ещё предстоит выяснить.' },
     { id: 'disputes', title: 'Корпоративные споры', description: 'Восстановим ход событий, сопоставим платежи и переписку с решениями участников. Отделим подтверждённые факты от позиций сторон и составим список вопросов для адвоката.' },
-    { id: 'property', title: 'Недвижимость', description: 'Проверим документы на объект, полномочия продавца и доступные сведения об обременениях. До внесения депозита поможем уточнить условия его возврата и сроки передачи недвижимости.' },
+    { id: 'property', title: 'Недвижимость', description: 'Проверим документы на объект, полномочия продавца и доступные сведения о задолженностях и обременениях. Покажем, что подтверждено документами и какие вопросы стоит уточнить до внесения депозита.' },
     { id: 'ownership', title: 'Структура владения', description: 'Проверим признаки номинального владения. Сопоставим сведения об участниках, оплате долей и распределении прав. Укажем, где есть риски и каких подтверждений не хватает.' },
     { id: 'business', title: 'Бизнес-консалтинг', description: 'Составим план запуска или покупки бизнеса в Таиланде. Перед сделкой сопоставим договоры, активы и обязательства компании. При необходимости подключим бухгалтера или тайского юриста.' },
     { id: 'permits', title: 'Лицензии и разрешения', description: 'Уточним, какие разрешения нужны с учётом вида деятельности и места работы компании. Составим список документов и отметим, что нужно запросить или уточнить в ведомстве.' },
@@ -72,7 +72,7 @@ export const practiceAreas = {
   en: [
     { id: 'companies', title: 'Company due diligence', description: 'Before you buy a business or a stake, we check shareholder records, directors’ powers and available financial statements. Our written report sets out what we reviewed, any discrepancies and what still needs checking.' },
     { id: 'disputes', title: 'Corporate disputes', description: 'We build a timeline and compare payments and correspondence with shareholder decisions. We distinguish verified facts from each party’s account and list questions to discuss with a lawyer.' },
-    { id: 'property', title: 'Property', description: 'We review title documents, the seller’s authority and available records of encumbrances. Before you pay a deposit, we help clarify refund terms and the handover date.' },
+    { id: 'property', title: 'Property', description: 'We review title documents, the seller’s authority and available records of debts and encumbrances. We explain what the documents confirm and what to clarify before paying a deposit.' },
     { id: 'ownership', title: 'Ownership structure', description: 'We check for signs of nominee ownership by comparing shareholder records, payments for shares and the rights attached to them. We identify risks and gaps in the evidence.' },
     { id: 'business', title: 'Business consulting', description: 'We help you plan how to start or buy a business in Thailand. Before a purchase, we compare the contracts with the company’s assets and liabilities. We can involve an accountant or a Thai lawyer if needed.' },
     { id: 'permits', title: 'Licences and permits', description: 'We identify which permits your business may need based on its activities and location. We list the documents to prepare and the questions to clarify with the relevant authority.' },
@@ -80,17 +80,19 @@ export const practiceAreas = {
   ],
 } as const
 
-// Illustrations based on /articles/company-checklist/#report and /cases/.
+// Illustrations based on /articles/company-checklist/#report, /cases/ and /articles/property-checklist/.
 export const practiceExamples = {
   ru: {
     label: 'Условный пример',
     companies: 'В балансе есть долг перед акционером. В договоре указана первоначальная сумма займа. Сколько осталось вернуть? Для ответа нужны данные о погашении и подтверждение остатка.',
     disputes: 'Один партнёр считает, что доля оплачена полностью. Другой оспаривает часть суммы. Сверим даты и суммы переводов с договором и укажем, какие платежи ещё нужно подтвердить.',
+    property: 'Продавец обещает вернуть депозит, если сделка сорвётся. В договоре указана только сумма. До оплаты стоит письменно уточнить условия и срок возврата.',
   },
   en: {
     label: 'Illustrative example',
     companies: 'The balance sheet shows a shareholder loan. The agreement gives the original amount. How much is still owed? To find out, we need repayment records and confirmation of the outstanding balance.',
     disputes: 'One partner says the stake was paid for in full. The other disputes part of the payment. We compare transfer dates and amounts with the agreement and flag payments that still need evidence.',
+    property: 'The seller says the deposit is refundable if the sale falls through. The contract only states the amount. Before paying, ask for the refund conditions and deadline in writing.',
   },
 }
 
@@ -129,21 +131,21 @@ export const situations = {
       title: 'Покупка бизнеса',
       question: 'Важно знать не только цену бизнеса, но и его реальное состояние.',
       response: 'Наш опыт и комплексная проверка помогут вам объективно оценить бизнес и принять взвешенное решение.',
-      message: 'Здравствуйте. Планирую купить долю в компании в Таиланде. Хочу понять, как проверить её обязательства до сделки. Когда можно это обсудить?',
+      message: 'Здравствуйте. Планирую купить бизнес в Таиланде. Как проверить обязательства компании до сделки и что я увижу в отчёте?',
     },
     {
       area: 'disputes',
       title: 'Спор партнёров',
       question: 'Даже у самого сложного конфликта есть путь к решению.',
       response: 'Наш уникальный опыт поможет вам его найти.',
-      message: 'Здравствуйте. Мой партнёр выходит из бизнеса. Мы по-разному оцениваем его долю. Можем обсудить, как подготовиться к переговорам?',
+      message: 'Здравствуйте. Мы с партнёром по-разному оцениваем его долю. Какие платежи и документы стоит сверить перед переговорами?',
     },
     {
       area: 'property',
       title: 'Покупка квартиры',
       question: 'Уверенность в покупке начинается с юридической проверки.',
       response: 'Проверим документы на квартиру, наличие задолженностей и обременений. Покажем, чем подтверждены результаты проверки.',
-      message: 'Здравствуйте. Покупаю квартиру в Таиланде и хочу проверить договор до подписания. Когда можно обсудить условия сделки?',
+      message: 'Здравствуйте. Покупаю квартиру. Как проверить долги и обременения до внесения депозита? Какие документы это подтвердят?',
     },
   ],
   en: [
@@ -152,21 +154,21 @@ export const situations = {
       title: 'Buying a business',
       question: 'Look beyond the price to see how the business is really doing.',
       response: 'Our experience and thorough due diligence help you assess the business objectively and make an informed decision.',
-      message: 'Hello. I’m considering buying a stake in a Thai company. I’d like to check its obligations before the purchase. When could we talk?',
+      message: 'Hello. I’m buying a business in Thailand. How can I check the company’s liabilities before the deal? What will the report cover?',
     },
     {
       area: 'disputes',
       title: 'A partner dispute',
       question: 'Even the most complex dispute has a path to resolution.',
       response: 'Our unique experience will help you find it.',
-      message: 'Hello. My business partner is leaving the company. We disagree on the value of their stake. Could we discuss how to prepare for negotiations?',
+      message: 'Hello. My business partner and I disagree on the value of their stake. Which payments and documents should we check before negotiations?',
     },
     {
       area: 'property',
       title: 'Buying an apartment',
       question: 'Confidence in your purchase starts with a legal review.',
       response: 'We’ll review the property documents, check for outstanding debts and encumbrances, and show you the records behind our findings.',
-      message: 'Hello. I’m buying an apartment in Thailand and would like to review the contract before signing. When could we discuss the terms?',
+      message: 'Hello. I’m buying an apartment. How can I check for debts and encumbrances before paying a deposit? What records should I ask for?',
     },
   ],
 } as const
@@ -196,5 +198,12 @@ export function messageTopics(lang: Language) {
     ...practiceAreas[lang].flatMap(({ id, title }) => (
       id in messages ? [{ area: id, title, message: messages[id as OtherPractice] }] : []
     )),
+    {
+      area: 'general',
+      title: lang === 'ru' ? 'Общий вопрос' : 'General enquiry',
+      message: lang === 'ru'
+        ? 'Здравствуйте. Хочу обсудить свой вопрос с консультантом. Когда можно связаться с вами?'
+        : 'Hello. I’d like to discuss a question with a consultant. When would be a good time to talk?',
+    },
   ]
 }

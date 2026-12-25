@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 import { AboutSection } from './about-section'
 import { officeNumbers } from './contact-links'
@@ -12,6 +12,7 @@ import { MobileContactBar } from './mobile-contact-bar'
 import { PracticeAreas } from './practice-areas'
 import { ProcessSteps } from './process-steps'
 import { SiteFooter } from './site-footer'
+import { referringPractice } from './site-links'
 import { SiteNavigation } from './site-navigation'
 import { SituationDeck } from './situation-deck'
 
@@ -34,7 +35,7 @@ function followTarget(target: HTMLElement) {
 
 export function LandingPage({ lang, onLanguageChange, feedback, idPrefix = '' }: LandingPageProps) {
   const [opened, setOpened] = useState<string[]>(['disputes'])
-  const [topic, setTopic] = useState(1)
+  const [topic, setTopic] = useState<number>()
   const practiceId = `${idPrefix}practice`
   const pendingTarget = useRef<HTMLElement | null>(null)
 
@@ -47,6 +48,11 @@ export function LandingPage({ lang, onLanguageChange, feedback, idPrefix = '' }:
     actions[0],
   ]
 
+  const selectSituation = useCallback((index: number) => {
+    setTopic(index)
+    setOpened([situations[lang][index].area])
+  }, [lang])
+
   function selectPractice(values: string[]) {
     setOpened(values)
     const index = messageTopics(lang).findIndex(item => item.area === values[0])
@@ -54,9 +60,21 @@ export function LandingPage({ lang, onLanguageChange, feedback, idPrefix = '' }:
   }
 
   // Apply fragments only on navigation so later manual choices survive language changes.
-  const followFragment = useEffectEvent((hash: string) => {
+  const followFragment = useEffectEvent((hash: string, referrer?: string) => {
+    if (hash === '#services' || hash === '#inquiry') {
+      hash = hash === '#services' ? '#practice' : '#contact'
+      window.history.replaceState(window.history.state, '', hash)
+    }
     const target = document.getElementById(hash.slice(1))
     if (!target) return
+    if (referrer && hash === '#contact') {
+      const previous = referringPractice(referrer, window.location.origin)
+      if (previous) {
+        pendingTarget.current = target
+        selectPractice([previous])
+        return
+      }
+    }
     const area = practiceAreas[lang].find(({ id }) => hash === `#${practiceId}-${id}`)
     if (!area) {
       if (items.some(item => item.href === hash) || ['top', 'main-content', 'insights'].some(id => hash === `#${idPrefix}${id}`)) {
@@ -68,7 +86,7 @@ export function LandingPage({ lang, onLanguageChange, feedback, idPrefix = '' }:
     selectPractice([area.id])
   })
   useEffect(() => {
-    const follow = () => followFragment(window.location.hash)
+    const follow = (event?: HashChangeEvent) => followFragment(window.location.hash, event ? undefined : document.referrer)
     follow()
     window.addEventListener('hashchange', follow)
     return () => window.removeEventListener('hashchange', follow)
@@ -97,9 +115,9 @@ export function LandingPage({ lang, onLanguageChange, feedback, idPrefix = '' }:
           id={`${idPrefix}situations`}
           lang={lang}
           initialIndex={1}
-          selectedIndex={topic < situations[lang].length ? topic : undefined}
+          selectedIndex={topic !== undefined && topic < situations[lang].length ? topic : undefined}
           practiceId={practiceId}
-          onSituationChange={setTopic}
+          onSituationChange={selectSituation}
           onAreaSelect={area => selectPractice([area])}
         />
         <PracticeAreas
@@ -114,9 +132,9 @@ export function LandingPage({ lang, onLanguageChange, feedback, idPrefix = '' }:
         <AboutSection id={`${idPrefix}about`} lang={lang} joined={!feedback} />
         <FeedbackSection id={`${idPrefix}feedback`} lang={lang} joined>{feedback}</FeedbackSection>
       </main>
-      <ContactPanel id={`${idPrefix}contact`} lang={lang} tone="pine" joined {...officeNumbers} />
+      <ContactPanel id={`${idPrefix}contact`} lang={lang} tone="pine" topic={topic} joined {...officeNumbers} />
       <SiteFooter lang={lang} topHref={`#${idPrefix}top`} />
-      <MobileContactBar lang={lang} {...officeNumbers} />
+      <MobileContactBar lang={lang} topic={topic} {...officeNumbers} />
     </div>
   )
 }

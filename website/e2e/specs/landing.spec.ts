@@ -23,7 +23,8 @@ test.describe('prerendered homepages', () => {
         'services/company-due-diligence/', 'services/corporate-disputes/', 'services/property-due-diligence/',
         'services/nominee-shareholders/', 'services/business-consulting/', 'services/licences-permits/',
         'services/government-liaison/', 'articles/company-checklist/', 'articles/nominee-risk/', 'articles/property-checklist/',
-      ].map(resource => path + resource)))
+      ].map(resource => path + resource).concat('/articles/company-checklist/')))
+      await expect(page.locator('a[href="https://legallife.info/articles/company-checklist/#report"]')).toHaveAttribute('hreflang', 'ru')
     }
   })
 })
@@ -86,6 +87,7 @@ test('a situation opens its practice area and sets the first message topic', asy
   await page.keyboard.press('ArrowRight')
   const property = page.getByRole('link', { name: 'Недвижимость', exact: true })
   await expect(property).toBeFocused()
+  await expect(page.locator('#practice-property')).toHaveAttribute('aria-expanded', 'true')
   await property.press('Enter')
 
   const area = page.getByRole('button', { name: 'Недвижимость' })
@@ -99,7 +101,7 @@ test('a situation opens its practice area and sets the first message topic', asy
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText('Покупаю квартиру')
   await dialog.getByRole('combobox').selectOption({ label: 'Покупка бизнеса' })
-  await expect(dialog).toContainText('Планирую купить долю')
+  await expect(dialog).toContainText('Планирую купить бизнес')
   await page.keyboard.press('Escape')
   await expect(example).toBeFocused()
 })
@@ -152,7 +154,7 @@ test('copying a sample is explicit and switching topics clears the result', asyn
   await expect(dialog.getByRole('status')).toBeEmpty()
   await button.click()
   await expect(dialog.getByRole('status')).toContainText('copy it manually')
-  await expect(dialog).toContainText('buying a stake')
+  await expect(dialog).toContainText('buying a business')
 })
 
 test('Back closes the sample and restores the previous practice and topic', async ({ page }) => {
@@ -164,7 +166,7 @@ test('Back closes the sample and restores the previous practice and topic', asyn
   const example = page.getByRole('button', { name: 'Пример первого сообщения' })
   await example.tap()
   const dialog = page.getByRole('dialog')
-  await expect(dialog).toContainText('Планирую купить долю')
+  await expect(dialog).toContainText('Планирую купить бизнес')
   await page.goBack()
   await expect(dialog).toBeHidden()
   await expect(property).toBeFocused()
@@ -213,7 +215,7 @@ test('every practice has a relevant message and the company section keeps the pr
   for (const [area, text] of [
     ['ownership', 'структуру владения'], ['business', 'открыть бизнес'],
     ['permits', 'лицензии и разрешения'], ['authorities', 'тайское ведомство'],
-    ['companies', 'купить долю'], ['disputes', 'партнёр выходит'], ['property', 'Покупаю квартиру'],
+    ['companies', 'купить бизнес'], ['disputes', 'оцениваем его долю'], ['property', 'Покупаю квартиру'],
   ]) {
     await page.goto('/#practice-' + area)
     await expect(page.locator('#practice-' + area)).toHaveAttribute('aria-expanded', 'true')
@@ -380,4 +382,66 @@ test('the mobile menu leads to the full contact section in English', async ({ pa
   await expect(footer).toContainText('Main office in Pattaya')
   await footer.getByRole('link', { name: /top/i }).tap()
   await expect(page.locator('header')).toBeFocused()
+})
+
+test('each service prepares its own editable WhatsApp draft without sending it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const requests: string[] = []
+  page.on('request', req => { if (req.url().startsWith('https://wa.me/')) requests.push(req.url()) })
+  for (const [path, label] of [['/', 'Подготовить сообщение'], ['/en/', 'Draft a message']]) {
+    for (const [index, area] of ['companies', 'disputes', 'property', 'ownership', 'business', 'permits', 'authorities'].entries()) {
+      await page.goto(path + '#practice-' + area)
+      const panel = page.locator('#practice')
+      await expect(page.locator('#practice-' + area)).toHaveAttribute('aria-expanded', 'true')
+      await panel.getByRole('button', { name: label }).tap()
+      const dialog = page.getByRole('dialog')
+      await expect(dialog.getByRole('combobox')).toHaveValue(String(index))
+      const chat = dialog.getByRole('link', { name: /WhatsApp/ })
+      const text = await dialog.locator('p[aria-live]').innerText()
+      await expect(chat).toHaveAttribute('href', 'https://wa.me/66929030913?text=' + encodeURIComponent(text))
+      await dialog.getByRole('combobox').selectOption({ index: 7 })
+      await expect(chat).not.toHaveAttribute('href', 'https://wa.me/66929030913?text=' + encodeURIComponent(text))
+      await page.keyboard.press('Escape')
+      await expect(dialog).toBeHidden()
+    }
+    expect(requests).toEqual([])
+  }
+})
+
+test('contact and consultation use the returning practice or a neutral draft', async ({ page, baseURL }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const [from, topic] of [
+    ['/services/property-due-diligence/', 'Покупка квартиры'],
+    ['/en/services/company-due-diligence/', 'Покупка бизнеса'],
+    ['/services/government-liaison/', 'Работа с госорганами'],
+    ['https://example.org/services/company-due-diligence/', 'Общий вопрос'],
+    ['', 'Общий вопрос'],
+  ]) {
+    await page.goto('/#contact', { referer: from ? new URL(from, baseURL).href : undefined })
+    await expect(page.locator('#contact')).toBeFocused()
+    await page.locator('#contact').getByRole('button', { name: 'Подготовить сообщение' }).tap()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.locator('option:checked')).toHaveText(topic)
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: /Первая консультация/ }).tap()
+    await expect(dialog).toContainText('без имён и документов')
+    await dialog.getByRole('button', { name: 'Подготовить сообщение' }).tap()
+    await expect(dialog.locator('option:checked')).toHaveText(topic)
+    await dialog.getByRole('button', { name: 'К способам связи' }).tap()
+    await expect(dialog.getByRole('link', { name: /WhatsApp/ })).toHaveAttribute('href', 'https://wa.me/66929030913')
+    await page.keyboard.press('Escape')
+    await page.goto('/en/')
+  }
+})
+
+test('old homepage section links lead to services and contact in both languages', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const path of ['/', '/en/']) {
+    for (const [before, after] of [['services', 'practice'], ['inquiry', 'contact']]) {
+      await page.goto(path + '?source=partner#' + before)
+      await expect(page.locator('#' + after)).toBeFocused()
+      await expect(page.locator('#' + after)).toBeInViewport()
+      await expect(page).toHaveURL(new URL(path + '?source=partner#' + after, page.url()).href)
+    }
+  }
 })

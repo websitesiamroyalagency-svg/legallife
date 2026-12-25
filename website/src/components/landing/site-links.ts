@@ -20,3 +20,12 @@ export const practiceSlugs = {
   permits: 'licences-permits',
   authorities: 'government-liaison',
 } as const satisfies Record<typeof practiceAreas[Language][number]['id'], string>
+
+// Retained service pages link to the contact section without a topic.
+export function referringPractice(referrer: string, origin: string) {
+  if (!referrer) return
+  const url = new URL(referrer)
+  if (url.origin !== origin) return
+  const prefix = homePath[pageLanguage(url.pathname)]
+  return Object.entries(practiceSlugs).find(([, slug]) => url.pathname === `${prefix}services/${slug}/`)?.[0]
+}
