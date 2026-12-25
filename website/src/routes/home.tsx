@@ -11,12 +11,12 @@ const metadata = {
   ru: {
     locale: 'ru_RU',
     title: 'Проверка компаний и корпоративные споры в Таиланде | LegalLife',
-    description: 'Помогаем разобраться в споре с партнёром, проверить бизнес или недвижимость до сделки в Таиланде. Первая консультация бесплатна, на русском или английском языке.',
+    description: 'Проверка компаний и недвижимости в Таиланде, анализ рисков и помощь в урегулировании споров между партнёрами. Первая консультация на русском или английском бесплатна.',
   },
   en: {
     locale: 'en_US',
     title: 'Company Due Diligence and Partner Disputes in Thailand | LegalLife',
-    description: 'Get help with a shareholder dispute or check a business or property before buying in Thailand. Free initial consultation in English or Russian.',
+    description: 'Company and property checks in Thailand, risk analysis and help resolving disputes between business partners. Free initial consultation in English or Russian.',
   },
 }
 

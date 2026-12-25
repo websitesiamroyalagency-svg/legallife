@@ -37,17 +37,17 @@ test('old partner links keep their query and section on the English route', asyn
 })
 
 test('both languages distinguish the free initial consultation from further work', async ({ page }) => {
-  for (const [url, label, intro, quote] of [
-    ['/', /Первая консультация\s*Бесплатно/, 'Первая консультация бесплатна.', 'назовёт стоимость дальнейшей работы'],
-    ['/?lang=en', /Initial consultation\s*Free/, 'The initial consultation is free.', 'quote a fee'],
+  for (const [url, label, intro, agreement] of [
+    ['/', /Первая консультация\s*Бесплатно/, 'Первая консультация бесплатна.', 'заранее согласуем с вами объём и стоимость работы'],
+    ['/?lang=en', /Initial consultation\s*Free/, 'The initial consultation is free.', 'agree on the scope and fee before we start'],
   ] as const) {
     await page.goto(url)
     await page.getByRole('button', { name: label }).tap()
     const dialog = page.getByRole('dialog')
     await expect(dialog).toContainText(intro)
-    await expect(dialog).toContainText(quote)
+    await expect(dialog).toContainText(agreement)
     await page.keyboard.press('Escape')
-    await expect(page.locator('#process')).toContainText(quote)
+    await expect(page.locator('#process')).toContainText(agreement)
     await expect(page.locator('#contact')).toContainText(intro)
   }
 })

@@ -3,7 +3,7 @@ const russian = {
   lang: 'ru',
   title: 'Сложные вопросы.',
   accentLine: 'Взвешенные решения.',
-  description: 'Разбираем споры между партнёрами. Проверяем бизнес и недвижимость до сделки.',
+  description: 'Проверка компаний и недвижимости, анализ рисков и помощь в урегулировании споров между партнёрами.',
   actions: [
     { href: '#contact', label: 'Обсудить ситуацию' },
     { href: '#practice', label: 'Наши направления' },
@@ -15,7 +15,7 @@ const english = {
   lang: 'en',
   title: 'Complex matters.',
   accentLine: 'Considered solutions.',
-  description: 'We help with disputes between partners and check companies and property before you buy.',
+  description: 'Company and property checks, risk analysis and help resolving disputes between business partners.',
   actions: [
     { href: '#contact', label: 'Discuss your situation' },
     { href: '#practice', label: 'Our practice areas' },
@@ -99,13 +99,13 @@ export const consultationCopy = {
     title: 'Первая консультация',
     label: 'Бесплатно',
     intro: 'Первая консультация бесплатна.',
-    next: 'Специалист разберёт ваш вопрос и назовёт стоимость дальнейшей работы. Если решите продолжить, до начала работы согласуем с вами объём и цену.',
+    next: 'Если решите продолжить, заранее согласуем с вами объём и стоимость работы.',
   },
   en: {
     title: 'Initial consultation',
     label: 'Free',
     intro: 'The initial consultation is free.',
-    next: 'A specialist will discuss your situation and quote a fee for any further work. If you decide to proceed, we’ll agree on the scope and fee before we start.',
+    next: 'If you decide to proceed, we’ll agree on the scope and fee before we start.',
   },
 }
 
