@@ -33,8 +33,6 @@ function followTarget(target: HTMLElement) {
 }
 
 export function LandingPage({ lang, onLanguageChange, feedback, idPrefix = '' }: LandingPageProps) {
-  const [intro, setIntro] = useState<HTMLDivElement | null>(null)
-  const [contactSection, setContactSection] = useState<HTMLDivElement | null>(null)
   const [opened, setOpened] = useState<string[]>(['disputes'])
   const [topic, setTopic] = useState(1)
   const practiceId = `${idPrefix}practice`
@@ -94,9 +92,7 @@ export function LandingPage({ lang, onLanguageChange, feedback, idPrefix = '' }:
         />
       </header>
       <main id={`${idPrefix}main-content`} tabIndex={-1}>
-        <div ref={setIntro}>
-          <LandingHero {...hero} actions={actions} backdrop="scales" />
-        </div>
+        <LandingHero {...hero} actions={actions} backdrop="scales" />
         <SituationDeck
           id={`${idPrefix}situations`}
           lang={lang}
@@ -118,11 +114,9 @@ export function LandingPage({ lang, onLanguageChange, feedback, idPrefix = '' }:
         <AboutSection id={`${idPrefix}about`} lang={lang} joined={!feedback} />
         <FeedbackSection id={`${idPrefix}feedback`} lang={lang} joined>{feedback}</FeedbackSection>
       </main>
-      <div ref={setContactSection}>
-        <ContactPanel id={`${idPrefix}contact`} lang={lang} tone="pine" joined {...officeNumbers} />
-        <SiteFooter lang={lang} topHref={`#${idPrefix}top`} />
-      </div>
-      <MobileContactBar lang={lang} {...officeNumbers} intro={intro} contactSection={contactSection} />
+      <ContactPanel id={`${idPrefix}contact`} lang={lang} tone="pine" joined {...officeNumbers} />
+      <SiteFooter lang={lang} topHref={`#${idPrefix}top`} />
+      <MobileContactBar lang={lang} {...officeNumbers} />
     </div>
   )
 }

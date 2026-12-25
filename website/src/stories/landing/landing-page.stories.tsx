@@ -61,7 +61,7 @@ export const Contact: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('link', { name: 'Обсудить ситуацию' }))
     await waitFor(() => expect(canvas.getByRole('region', { name: 'Обсудить ситуацию' })).toHaveFocus())
-    await waitFor(() => expect(canvas.queryByRole('navigation', { name: 'Быстрая связь' })).not.toBeInTheDocument(), { timeout: 3000 })
+    await expect(canvas.getByRole('navigation', { name: 'Быстрая связь' })).toBeVisible()
     await expect(canvas.getByRole('link', { name: 'Написать в WhatsApp' })).toHaveAttribute('href', 'https://wa.me/66929030913')
   },
 }

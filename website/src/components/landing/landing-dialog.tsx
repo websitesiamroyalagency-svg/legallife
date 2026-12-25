@@ -1,10 +1,12 @@
 import { ArrowUpRightIcon, ChevronRightIcon, CopyIcon, LockKeyholeIcon, MessagesSquareIcon, MessageSquareTextIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Dialog, DialogDescription, DialogSheet, DialogTrigger } from '@/components/ui/dialog'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 
+import { ContactActions } from './contact-actions'
+import type { contactLinks } from './contact-links'
 import { consultationCopy, feedbackCopy, messageTopics, type Language } from './landing-content'
 
 const copy = {
@@ -99,27 +101,29 @@ const icons = {
   example: MessageSquareTextIcon,
 }
 
-export function LandingDialog({ lang, kind, topic = 0 }: {
-  lang: Language
-  kind: keyof typeof icons
-  topic?: number
-}) {
+type LandingDialogProps = { lang: Language } & (
+  | { kind: 'example'; topic?: number }
+  | { kind: 'documents' }
+  | { kind: 'consultation'; links: ReturnType<typeof contactLinks> }
+)
+
+export function LandingDialog(props: LandingDialogProps) {
+  const { lang, kind } = props
   const labels = copy[lang]
   const consultation = consultationCopy[lang]
   const Icon = icons[kind]
   const example = kind === 'example'
   const trigger = useRef<HTMLButtonElement>(null)
-  const restoreFocus = useRef(true)
+  const [restoreFocus, setRestoreFocus] = useState(true)
   const [open, setOpen] = useState(false)
 
   // LandingPage owns fragment focus, including sections with tabbable children.
   useEffect(() => {
     if (!open) return
-    restoreFocus.current = true
     const closeOnNavigation = () => {
       const { hash } = window.location
       if (hash && !document.getElementById(hash.slice(1))) return
-      restoreFocus.current = false
+      setRestoreFocus(false)
       // A quick Back can leave focus on the opener before the dialog receives it.
       if (!hash) trigger.current?.blur()
       setOpen(false)
@@ -129,28 +133,54 @@ export function LandingDialog({ lang, kind, topic = 0 }: {
   }, [open])
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger ref={trigger} variant={example ? 'row' : 'inline'} className={example ? 'w-full' : undefined}>
-        <Icon aria-hidden="true" className="size-4.5 shrink-0 stroke-[1.6] text-primary" />
-        <span>
-          {labels[kind]}
-          {kind === 'consultation' && <span className="block text-primary">{consultation.label}</span>}
-          {kind === 'documents' && <span className="block text-primary">{labels.firstContact}</span>}
-        </span>
-        {example
-          ? <ArrowUpRightIcon aria-hidden="true" className="ml-auto size-5 shrink-0" />
-          : <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0 text-primary @max-md:ml-auto" />}
-      </DialogTrigger>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next) setRestoreFocus(true)
+        setOpen(next)
+      }}
+    >
+      {kind === 'consultation' ? (
+        <DialogTrigger
+          ref={trigger}
+          className={buttonVariants({
+            variant: 'paper',
+            className: 'h-auto min-h-(--control-height) min-w-0 flex-1 cursor-pointer gap-3 px-1 py-1 leading-tight tracking-tight whitespace-normal focus-visible:outline-(--paper)',
+          })}
+        >
+          <Icon aria-hidden="true" className="hidden size-5 text-primary @min-[24rem]:block" />
+          <span className="flex flex-col items-center gap-x-3 wrap-anywhere @3xl:flex-row">
+            <span className="font-semibold">{consultation.title}</span>
+            <span className="text-primary @3xl:border-l @3xl:pl-3">{consultation.label}</span>
+          </span>
+        </DialogTrigger>
+      ) : (
+        <DialogTrigger ref={trigger} variant={example ? 'row' : 'inline'} className={example ? 'w-full' : undefined}>
+          <Icon aria-hidden="true" className="size-4.5 shrink-0 stroke-[1.6] text-primary" />
+          <span>
+            {labels[kind]}
+            {kind === 'documents' && <span className="block text-primary @md:ml-3 @md:inline @md:border-l @md:pl-3">{labels.firstContact}</span>}
+          </span>
+          {example
+            ? <ArrowUpRightIcon aria-hidden="true" className="ml-auto size-5 shrink-0" />
+            : <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0 text-primary" />}
+        </DialogTrigger>
+      )}
       <DialogSheet
         lang={lang}
         title={example ? labels.title : labels[kind]}
         closeLabel={labels.close}
-        finalFocus={() => restoreFocus.current}
+        finalFocus={restoreFocus}
       >
-        {example ? <MessageExample lang={lang} initialTopic={topic} /> : (
+        {props.kind === 'example' ? <MessageExample lang={lang} initialTopic={props.topic ?? 0} /> : (
           <DialogDescription variant="body">
             {kind === 'consultation' ? `${consultation.intro} ${consultation.next}` : feedbackCopy[lang].details}
           </DialogDescription>
+        )}
+        {props.kind === 'consultation' && (
+          <div className="grid gap-3">
+            <ContactActions lang={lang} links={props.links} />
+          </div>
         )}
       </DialogSheet>
     </Dialog>

@@ -40,9 +40,14 @@
   margin-block: 1.625rem 1.5rem;
 }
 
-@media (width < 48rem) and (height <= 44rem) {
+@media (width < 48rem) and (height <= 52rem) {
+  .intro {
+    /* Leave the three links above the consultation bar on short phones. */
+    --brand-mark-hero: max(var(--brand-mark-medium), min(40cqi, 17svh, 100svh - 36.5rem - var(--safe-area-bottom)));
+  }
+
   .actions {
-    margin-block-start: 1rem;
+    margin-block: 1rem;
     row-gap: 0.75rem;
   }
 }

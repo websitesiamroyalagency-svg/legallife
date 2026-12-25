@@ -84,8 +84,7 @@ export function LandingHero({
         )}
       </div>
       {scales && (
-        <div className="grid grid-cols-1 divide-y border-t py-3 @min-[23rem]:grid-cols-2 @min-[23rem]:divide-x @min-[23rem]:divide-y-0">
-          <LandingDialog kind="consultation" lang={lang} />
+        <div className="grid justify-items-center border-t py-2">
           <LandingDialog kind="documents" lang={lang} />
         </div>
       )}

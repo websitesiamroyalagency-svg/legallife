@@ -908,10 +908,9 @@
   html {
     @apply scroll-smooth font-sans;
     }
-  @media (width < 48rem) {
-    html:has([data-slot="mobile-contact-bar"]) {
-      scroll-padding-bottom: var(--contact-bar-clearance);
-    }
+  /* Reserve room for focused content without moving the page when the bar itself takes focus. */
+  html:has([data-slot="mobile-contact-bar"]) :where(header, main, section, footer) :is(a, button, [tabindex]) {
+    scroll-margin-bottom: var(--contact-bar-clearance);
   }
   ::selection {
     @apply bg-white text-black;

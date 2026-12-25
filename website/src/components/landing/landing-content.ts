@@ -1,8 +1,8 @@
 // Service scope and process: https://legallife.info/about/, /services/ and /faq/.
 const russian = {
   lang: 'ru',
-  title: 'Сложные вопросы.',
-  accentLine: 'Взвешенные решения.',
+  title: 'От сложных вопросов',
+  accentLine: 'к реальным решениям',
   description: 'Проверка компаний и недвижимости, анализ рисков и помощь в урегулировании споров между партнёрами.',
   actions: [
     { href: '#contact', label: 'Обсудить ситуацию' },
@@ -13,8 +13,8 @@ const russian = {
 
 const english = {
   lang: 'en',
-  title: 'Complex matters.',
-  accentLine: 'Considered solutions.',
+  title: 'From complex questions',
+  accentLine: 'to real solutions',
   description: 'Company and property checks, risk analysis and help resolving disputes between business partners.',
   actions: [
     { href: '#contact', label: 'Discuss your situation' },

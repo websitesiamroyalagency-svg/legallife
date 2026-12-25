@@ -22,7 +22,7 @@ export function ContactActions({ lang, links, compact = false }: ContactActionsP
     { href: links.whatsApp, label: compact ? 'WhatsApp' : labels.chat, Icon: MessageCircleIcon },
     { href: links.phone, label: labels.call, Icon: PhoneIcon },
   ]
-  const iconClass = compact ? 'size-5' : 'size-5 text-(--copper-ink)'
+  const iconClass = compact ? 'size-5.5' : 'size-5 text-(--copper-ink)'
 
   return actions.map(({ href, label, Icon }) => href && (
     <ButtonLink
@@ -30,10 +30,17 @@ export function ContactActions({ lang, links, compact = false }: ContactActionsP
       href={href}
       variant={compact ? 'inverse' : 'paper'}
       size={compact ? 'default' : 'lg'}
-      startIcon={<Icon aria-hidden="true" className={iconClass} />}
+      title={compact ? label : undefined}
+      className={compact ? 'w-(--control-height) @max-[20rem]:hidden @xl:w-auto @xl:px-4' : undefined}
+      startIcon={compact && Icon === MessageCircleIcon ? (
+        <span aria-hidden="true" className="relative grid size-6 shrink-0 place-items-center">
+          <MessageCircleIcon className="absolute size-6" />
+          <PhoneIcon className="size-2.5 fill-current" />
+        </span>
+      ) : <Icon aria-hidden="true" className={iconClass} />}
       endIcon={!compact && <ArrowUpRightIcon aria-hidden="true" className={iconClass} />}
     >
-      {label}
+      {compact ? <span className="@max-xl:sr-only">{label}</span> : label}
     </ButtonLink>
   ))
 }

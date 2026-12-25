@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react'
 import { useArgs } from 'storybook/preview-api'
-import { expect, waitFor } from 'storybook/test'
+import { expect } from 'storybook/test'
 
 import { ContactPanel } from '@/components/landing/contact-panel'
 import { LanguageSwitcher } from '@/components/landing/language-switcher'
@@ -34,21 +34,20 @@ function Preview({ children, wide }: { children: ReactNode; wide: boolean }) {
 }
 
 function ScrollingExample({ whatsAppNumber, phoneNumber }: ComponentProps<typeof MobileContactBar>) {
-  const [contactSection, setContactSection] = useState<HTMLElement | null>(null)
   const numbers = { whatsAppNumber, phoneNumber }
   return (
     <div
       lang="ru"
       role="region"
       aria-label="Прокрутка страницы"
-      className="h-[min(100dvh,42rem)] scroll-pb-(--contact-bar-clearance) overflow-y-auto overscroll-contain"
+      className="h-[min(100dvh,42rem)] overflow-y-auto overscroll-contain"
     >
       <ProofStrip lang="ru" />
       <SituationDeck lang="ru" />
-      <div ref={setContactSection} className="p-5">
+      <div className="p-5">
         <ContactPanel {...numbers} />
       </div>
-      <MobileContactBar {...numbers} contactSection={contactSection} />
+      <MobileContactBar {...numbers} />
     </div>
   )
 }
@@ -62,7 +61,6 @@ const meta = {
   args: { lang: 'ru', whatsAppNumber: '+12025550110', phoneNumber: '+12025550111' },
   argTypes: {
     lang: { options: ['ru', 'en'], control: 'inline-radio' },
-    contactSection: { control: false, table: { disable: true } },
   },
   render: (args) => (
     <>
@@ -100,12 +98,13 @@ export const OnScroll: Story = {
 
 export const NearContacts: Story = {
   ...OnScroll,
-  name: 'Скрыта у контактов',
+  name: 'Консультация у контактов',
   play: async ({ canvas }) => {
     const page = canvas.getByRole('region', { name: 'Прокрутка страницы' })
     const bar = canvas.getByRole('navigation', { name: 'Быстрая связь' })
     page.scrollTop = page.scrollHeight
-    await waitFor(() => expect(bar).not.toBeInTheDocument())
+    await expect(bar).toBeVisible()
+    await expect(canvas.getByRole('button', { name: /Первая консультация/ })).toBeVisible()
     await expect(canvas.getByRole('link', { name: 'Написать в WhatsApp' })).toBeVisible()
   },
 }
@@ -127,6 +126,6 @@ export const KeyboardFocus: Story = {
 }
 
 export const Responsive: Story = {
-  name: 'Скрыта на широком экране',
+  name: 'Связь на широком экране',
   parameters: { wide: true },
 }

@@ -7,13 +7,13 @@ test.describe('prerendered homepages', () => {
 
   test('both languages expose the existing service, guide and office pages before hydration', async ({ page }) => {
     for (const [path, lang, heading, other] of [
-      ['/', 'ru', 'Сложные вопросы', '/en/'],
-      ['/en/', 'en', 'Complex matters', '/'],
+      ['/', 'ru', 'От сложных вопросов к реальным решениям', '/en/'],
+      ['/en/', 'en', 'From complex questions to real solutions', '/'],
     ]) {
       const response = await page.goto(path)
       expect(response?.status()).toBe(200)
       await expect(page.locator('html')).toHaveAttribute('lang', lang)
-      await expect(page.locator('h1')).toContainText(heading)
+      await expect(page.locator('h1')).toHaveText(heading)
       await expect(page.locator(`header a[href="${other}"]`)).toBeVisible()
       const links = await page.locator('a[href^="https://legallife.info/"]').evaluateAll(
         elements => elements.map(link => new URL((link as HTMLAnchorElement).href).pathname),
@@ -49,6 +49,33 @@ test('both languages distinguish the free initial consultation from further work
     await page.keyboard.press('Escape')
     await expect(page.locator('#process')).toContainText(agreement)
     await expect(page.locator('#contact')).toContainText(intro)
+  }
+})
+
+test('quick consultation stays available while reading and returns to the same place', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const [path, name, title] of [
+    ['/', 'Быстрая связь', 'Первая консультация'],
+    ['/en/', 'Quick contact', 'Initial consultation'],
+  ]) {
+    await page.goto(path)
+    await page.evaluate(() => document.fonts.ready)
+    const bar = page.getByRole('navigation', { name })
+    const consult = bar.getByRole('button', { name: new RegExp(title) })
+    const dialog = page.getByRole('dialog', { name: title })
+    await expect(consult).toBeInViewport({ ratio: 1 })
+    for (const target of ['#practice', 'footer small', '#process']) {
+      await page.locator(target).evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
+      await expect(consult).toBeInViewport({ ratio: 1 })
+      const position = await page.evaluate(() => window.scrollY)
+      await consult.tap()
+      await expect(dialog.getByRole('link', { name: /WhatsApp/ })).toHaveAttribute('href', 'https://wa.me/66929030913')
+      await expect(dialog.locator('a[href^="tel:"]')).toHaveAttribute('href', 'tel:+66929030913')
+      await page.keyboard.press('Escape')
+      await expect(dialog).toBeHidden()
+      await expect(consult).toBeFocused()
+      expect(await page.evaluate(() => window.scrollY)).toBe(position)
+    }
   }
 })
 
