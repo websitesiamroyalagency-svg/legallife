@@ -134,8 +134,8 @@ export const situations = {
     {
       area: 'disputes',
       title: 'Спор партнёров',
-      question: 'Партнёр выходит из бизнеса. Как договориться о цене его доли?',
-      response: 'Сверим платежи с договорённостями и выделим спорные суммы для переговоров.',
+      question: 'Даже у самого сложного конфликта есть путь к решению.',
+      response: 'Наш уникальный опыт поможет вам его найти.',
       message: 'Здравствуйте. Мой партнёр выходит из бизнеса. Мы по-разному оцениваем его долю. Можем обсудить, как подготовиться к переговорам?',
     },
     {
@@ -157,8 +157,8 @@ export const situations = {
     {
       area: 'disputes',
       title: 'A partner dispute',
-      question: 'A partner wants to leave. How do you agree on a price for their stake?',
-      response: 'We compare payments with your agreements and flag disputed amounts for negotiation.',
+      question: 'Even the most complex dispute has a path to resolution.',
+      response: 'Our unique experience will help you find it.',
       message: 'Hello. My business partner is leaving the company. We disagree on the value of their stake. Could we discuss how to prepare for negotiations?',
     },
     {
